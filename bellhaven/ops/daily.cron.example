@@ -1,0 +1,7 @@
+# Example crontab (cron runs discovery only; never approves or writes to CRM).
+# Install the checkout at /opt/bellhaven, a chmod 600 shell env file at
+# /opt/bellhaven/.secrets/crm.env, and keep the DB on a persistent private volume.
+# crm.env: export BELLHAVEN_TOKEN='your personal token'
+# Optional: export BELLHAVEN_BASE_URL='https://analyst-assessment-production.up.railway.app'
+CRON_TZ=America/New_York
+15 6 * * * cd /opt/bellhaven && umask 077 && . ./.secrets/crm.env && flock -n state/discovery.lock /usr/bin/python3 -m bellhaven.pipeline --db state/review.sqlite3 >> state/discovery.log 2>&1
